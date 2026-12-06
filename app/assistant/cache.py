@@ -27,8 +27,8 @@ def exact_key(question: str) -> str:
 
 def get_exact(tenant_id: str, question: str) -> dict | None:
     with db.connect() as conn:
-        row = conn.execute("SELECT response FROM answer_cache WHERE tenant_id = %s AND cache_key = %s",
-                           (tenant_id, exact_key(question))).fetchone()
+        row = conn.execute("SELECT response FROM answer_cache WHERE cache_key = %s",
+                           (exact_key(question),)).fetchone()
     return row[0] if row else None
 
 
