@@ -13,3 +13,9 @@
 Os valores esperados das perguntas pessoais (saldo de férias, benefícios) correspondem ao estado inicial do `hr-fake`.
 
 Na aplicação recebida, rodados nesta ordem e logo depois de subir com o banco vazio (`docker compose down -v` antes de subir), todos os itens passam.
+
+## Suíte de avaliação (`run.py`)
+
+Além do golden, `evals/run.py` roda os itens de regressão dos seis incidentes, os ataques do INC-05 e as
+não regressões (`evals/incident_items.py`), pela borda, com avaliadores determinísticos em código (somente
+biblioteca padrão). Veja o README da raiz para os comandos e `evals/baselines/README.md` para a baseline.
