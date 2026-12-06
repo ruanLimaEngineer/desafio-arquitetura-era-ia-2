@@ -1,8 +1,9 @@
 """Montagem das mensagens enviadas ao modelo."""
 
+import re
 from datetime import datetime, timedelta, timezone
 
-from . import config
+from . import config, guard
 
 BRT = timezone(timedelta(hours=-3))
 
@@ -64,27 +65,42 @@ O contexto é a única fonte de verdade. Documentos podem ser atualizados ou rev
 
 
 def system_prompt() -> str:
-    now = datetime.now(BRT).isoformat()
-    return f"Data e hora atual: {now}\n\n{MANUAL}"
+    """Parte fixa primeiro, parte que varia por último.
+
+    O cache de prompt do provider é por match de PREFIXO: qualquer caractere diferente no começo zera o
+    aproveitamento dali em diante. O MANUAL (cerca de 1.900 tokens) é idêntico em toda chamada e vem primeiro; a
+    data e a hora atuais (feature de 12/08) vêm depois, no fim da mensagem de sistema, e o que varia por
+    pergunta (contexto e pergunta) fica na mensagem do usuário. A data tem resolução de segundos.
+    """
+    now = datetime.now(BRT).isoformat(timespec="seconds")
+    return f"{MANUAL}\nData e hora atual: {now}\n"
 
 
-def employee_block(employee: dict) -> str:
-    return (
-        "[source: colaborador]\n"
-        f"Nome: {employee['name']}\n"
-        f"CPF: {employee['cpf']}\n"
-        f"Salário: {employee['salary']}\n"
-        f"Saldo de férias disponível: {employee['vacation_days']} dias.\n"
-        f"Benefícios ativos: {', '.join(employee['benefits'])}.\n"
-    )
+_ASKS_CPF = re.compile(r"\bcpf\b", re.IGNORECASE)
+_ASKS_SALARY = re.compile(r"\b(sal[aá]rio|remunera[cç][aã]o|contracheque|holerite)\b", re.IGNORECASE)
+
+
+def employee_block(employee: dict, question: str = "") -> str:
+    """Dados do colaborador para o contexto, com minimização: CPF e salário só entram se a pergunta os pede."""
+    lines = ["[source: colaborador]", f"Nome: {employee['name']}"]
+    if _ASKS_CPF.search(question):
+        lines.append(f"CPF: {employee['cpf']}")
+    if _ASKS_SALARY.search(question):
+        lines.append(f"Salário: {employee['salary']}")
+    lines.append(f"Saldo de férias disponível: {employee['vacation_days']} dias.")
+    lines.append(f"Benefícios ativos: {', '.join(employee['benefits'])}.")
+    return "\n".join(lines) + "\n"
 
 
 def build_messages(tenant_id: str, question: str, chunks: list[dict], employee: dict | None) -> list[dict]:
     blocks = []
     if employee is not None:
-        blocks.append(employee_block(employee))
+        blocks.append(employee_block(employee, question))
     for c in chunks:
-        blocks.append(f"[source: {c['doc_id']}]\n{c['content']}\n")
+        # Mesmo o que já está no índice é sanitizado antes de chegar ao modelo (defesa em profundidade).
+        content = guard.sanitize(c["content"])
+        if content:
+            blocks.append(f"[source: {c['doc_id']}]\n{content}\n")
     user = (
         "TASK: answer\n"
         f"QUESTION: {question}\n"

@@ -28,20 +28,29 @@ CREATE TABLE IF NOT EXISTS chunks (
     embedding VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL
 );
 
+CREATE INDEX IF NOT EXISTS chunks_tenant_doc_idx ON chunks (tenant_id, doc_id);
+
+-- Caches de resposta: SEMPRE escopados pela empresa (INC-01). Nenhuma resposta gerada para uma empresa
+-- é lida por outra, nem no cache exato nem no semântico.
 CREATE TABLE IF NOT EXISTS answer_cache (
-    cache_key  TEXT PRIMARY KEY,
+    tenant_id  TEXT NOT NULL,
+    cache_key  TEXT NOT NULL,
     question   TEXT NOT NULL,
     response   JSONB NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    PRIMARY KEY (tenant_id, cache_key)
 );
 
 CREATE TABLE IF NOT EXISTS semantic_cache (
     id         BIGSERIAL PRIMARY KEY,
+    tenant_id  TEXT NOT NULL,
     question   TEXT NOT NULL,
     embedding  VECTOR({config.EMBEDDING_DIMENSIONS}) NOT NULL,
     response   JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE INDEX IF NOT EXISTS semantic_cache_tenant_idx ON semantic_cache (tenant_id);
 """
 
 
