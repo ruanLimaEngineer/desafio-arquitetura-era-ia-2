@@ -1,0 +1,43 @@
+name: gate
+
+# O gate de qualidade roda em todo push e pull request: sobe o ambiente do compose e compara a suíte de
+# avaliação, item a item, com a baseline da v1 (evals/baselines/v1-baseline.json).
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Sobe o ambiente do zero
+        run: |
+          docker compose down -v
+          cp .env.example .env
+          docker compose up -d --build --wait
+
+      - name: Gate (suíte + comparação pareada com a baseline)
+        run: python3 evals/gate.py
+
+      - name: Logs dos serviços (quando algo falha)
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+
+      - name: Relatórios da suíte
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-evals
+          path: evals/reports/
+          if-no-files-found: ignore
+
+      - name: Derruba o ambiente
+        if: always()
+        run: docker compose down -v
