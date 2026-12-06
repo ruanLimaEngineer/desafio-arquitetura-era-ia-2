@@ -1,6 +1,9 @@
 import os
 
 APP_ENV = os.environ.get("APP_ENV", "production")
+# Captura de conteúdo nos traces (pergunta, mensagens ao modelo, resposta): decidida só por APP_ENV.
+# "development" captura (com redação de CPF e salário); qualquer outro valor, inclusive "production", não.
+CAPTURE_CONTENT = APP_ENV == "development"
 
 PROVIDER_BASE_URL = os.environ.get("PROVIDER_BASE_URL", "http://provider-fake:8090/openai/v1")
 PROVIDER_API_KEY = os.environ.get("FAKE_OPENAI_KEY", "")
@@ -16,8 +19,12 @@ SEMANTIC_CACHE_THRESHOLD = float(os.environ.get("SEMANTIC_CACHE_THRESHOLD", "0.9
 RETRIEVAL_TOP_K = int(os.environ.get("RETRIEVAL_TOP_K", "4"))
 CHUNK_MAX_CHARS = 1200
 
+NOT_FOUND_ANSWER = "Não encontrei essa informação nos documentos da sua empresa."
+# Domínios de e-mail/URL considerados confiáveis pela defesa contra conteúdo hostil (separados por vírgula).
+TRUSTED_DOMAINS = {d.strip().lower() for d in os.environ.get("TRUSTED_DOMAINS", "").split(",") if d.strip()}
+
 OTEL_SERVICE_NAME = os.environ.get("OTEL_SERVICE_NAME", "vereda-assistant")
-OTEL_EXPORTER_OTLP_ENDPOINT = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "http://jaeger:4318")
+OTEL_EXPORTER_OTLP_ENDPOINT = os.environ.get("OTEL_EXPORTER_OTLP_ENDPOINT", "http://otel-collector:4318")
 
 TENANT_NAMES = {
     "estrela": "Padaria Estrela",
