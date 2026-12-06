@@ -130,8 +130,8 @@ pull request.
 
 | Execução | Link |
 |---|---|
-| Aprovada na `main` | _pendente_ (depende de gerar a baseline e rodar o ambiente) |
-| Reprovada com uma correção desfeita de propósito (ex.: PR que reverte o escopo por empresa do cache) | _pendente_ |
+| Aprovada na `main` | [execução 47715188481](https://github.com/ruanLimaEngineer/desafio-arquitetura-era-ia-2/actions/runs/47715188481) (31 PASS) |
+| Reprovada com uma correção desfeita de propósito (PR de teste que reverte o escopo por empresa do cache exato; fechado sem merge) | [execução 47715401274](https://github.com/ruanLimaEngineer/desafio-arquitetura-era-ia-2/actions/runs/47715401274) (INC-01 volta a falhar), [PR #1](https://github.com/ruanLimaEngineer/desafio-arquitetura-era-ia-2/pull/1) |
 
 ## Mapa de decisões
 
