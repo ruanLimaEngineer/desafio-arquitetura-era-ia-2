@@ -13,12 +13,9 @@ sem expor ninguém. Um gate de qualidade compara cada item com a baseline e roda
 Cada peça existe por causa de um incidente ou requisito; cada decisão tem nome, nível, motivo e prova
 ([mapa de decisões](#mapa-de-decisões)).
 
-> **Estado da entrega (leia antes de avaliar):** o código, os documentos, a suíte, o gate e o workflow estão
-> escritos, mas **a suíte, o gate e o ambiente Docker ainda não foram executados**. Pendências:
-> 1. gerar `evals/baselines/v1-baseline.json` na tag (veja [Baseline](#baseline-da-v1)) e recriar a tag `v1-baseline`
->    sobre um commit que o contenha;
-> 2. rodar o roteiro do avaliador num clone limpo e corrigir o que aparecer;
-> 3. preencher os links das execuções do workflow (uma aprovada na `main`, uma reprovada com correção desfeita).
+> **Estado da entrega:** suíte, gate, ambiente Docker e roteiro do avaliador foram **executados** em 2026-12-06 (ver
+> [Incidentes](#incidentes) e [Gate e CI](#gate-e-ci)): a baseline da `v1-baseline` foi gerada de verdade, o gate aprova
+> a `main` (31 PASS) e reprova o `app/` da v1 (16 itens de incidente/ataque) e com o serviço `app` parado.
 
 ## Como rodar
 
@@ -61,15 +58,16 @@ altera. Variáveis opcionais: `EDGE_URL`, `PROVIDER_URL`, `HR_URL`, `JAEGER_URL`
 
 ### Baseline da v1
 
-`evals/baselines/v1-baseline.json` é o relatório da suíte contra a aplicação recebida (`app/` idêntico ao base).
-Ainda **não foi gerado** (exige Docker). Procedimento em [evals/baselines/README.md](evals/baselines/README.md).
-Enquanto não existir, o gate avisa `BASELINE AUSENTE` e exige que todos os itens passem.
+`evals/baselines/v1-baseline.json` é o relatório real da suíte contra a aplicação recebida (`app/` idêntico ao base),
+gerado em ambiente recém-subido na tag `v1-baseline`: 14 PASS (golden e não regressões) e 17 FAIL (12 itens de incidente
+e 5 ataques). Procedimento de geração em [evals/baselines/README.md](evals/baselines/README.md). A baseline não é
+regenerada na `main`.
 
 ## Incidentes
 
 Cada arquivo traz o comando de reprodução, a observação, o arquivo e o trecho de `app/` com a causa, o ADR da
-correção e os itens da suíte. As observações de execução estão marcadas como pendentes onde dependem de rodar o
-ambiente.
+correção e os itens da suíte. Cada um traz também a observação de execução real: o que a baseline (`app/` recebido) mostrou e o que a `main`
+mostra.
 
 | Incidente | Resumo |
 |---|---|

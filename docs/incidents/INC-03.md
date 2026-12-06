@@ -18,9 +18,13 @@ ask tok-ana "Como funciona o auxílio academia da empresa?"         # frase nova
 
 - Leitura do código: a remoção apaga só a linha de `documents`; os trechos indexados e as respostas em cache
   continuam existindo.
-- **Observação de execução: pendente.** Colar aqui as respostas (esperado na baseline: a pergunta repetida vem
-  de `exact_cache` com `R$ 80,00`; a frase nova vem de `origin: model` com `auxilio-academia` nas fontes,
-  porque os trechos continuam no índice).
+- **Observação de execução (2026-12-06).**
+  - *Tag `v1-baseline`:* `inc03-remocao-pergunta-ja-feita-e-nova` reprova duas vezes: tanto a pergunta já feita quanto
+    a frase nova continuam trazendo `R$ 80,00` e a fonte `auxilio-academia` depois do `DELETE` (que respondeu com sucesso).
+    `inc03-versao-alterada-substitui-anterior` reprova por devolver `R$ 150,00` em vez de `R$ 200,00` após a atualização.
+  - *`main`:* depois do `DELETE` (HTTP 200), as duas perguntas (Carlos e a frase nova da Ana) respondem
+    "Não encontrei essa informação nos documentos da sua empresa." sem fontes. A Boreal responde `R$ 150,00` antes da
+    publicação da versão nova e `R$ 200,00` depois, ambas com `origin: model`.
 
 ## Causa (duas metades)
 

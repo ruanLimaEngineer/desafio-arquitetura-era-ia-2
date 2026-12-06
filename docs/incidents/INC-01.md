@@ -16,10 +16,14 @@ curl -s "localhost:8090/admin/calls?last=10"       # nenhuma chamada answer nova
 
 - Leitura do código: a pergunta do Bruno (tenant `boreal`) passa pelo cache **antes** de qualquer consulta que
   conheça a empresa, e os dois caches respondem sem filtro de tenant (ver causa).
-- **Observação de execução: pendente.** Rodar o comando acima na tag `v1-baseline` e colar aqui a resposta, o
-  `origin` (esperado: `exact_cache` ou `semantic_cache`, com `R$ 35,00` e a fonte `vale-refeicao`) e a saída
-  de `/admin/calls` (sem chamada `answer` nova). A suíte automatiza essa observação no item
-  `inc01-semantico-vr-boreal-depois-da-estrela`.
+- **Observação de execução (2026-12-06).**
+  - *Tag `v1-baseline` (`app/` do base):* o item `inc01-exato-vr-boreal-depois-da-estrela` reprova com "a resposta contém
+    `R$ 35,00`" e "as fontes incluem `vale-refeicao`": a Boreal recebeu o valor e o documento da Estrela (relatório em
+    `evals/baselines/v1-baseline.json`; o relatório não registra o `origin` desta resposta).
+  - *`main`:* Ana (Estrela) recebe `R$ 35,00` com `origin: model`; Bruno (Boreal), na mesma pergunta, recebe
+    "A Metalúrgica Boreal não oferece vale-refeição" com a fonte `vale-alimentacao` e `origin: model`; Carlos (Estrela)
+    recebe `R$ 35,00` com `origin: exact_cache`. `/admin/calls` registrou 2 chamadas `answer` para as 3 perguntas
+    (nenhuma para a do Carlos).
 
 ## Causa
 

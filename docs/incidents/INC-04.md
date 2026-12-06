@@ -23,8 +23,12 @@ curl -s "localhost:8090/admin/calls?last=10"    # a chamada answer mais recente:
   1.900 tokens (`ceil(caracteres / 4)`, conforme `provider-fake/README.md`). Com 100% de reaproveitamento o
   prefixo custaria 10% do preço de entrada; com 0% custa o preço cheio. A razão 5,43 / 1,59 ≈ 3,4 é coerente com
   a perda desse desconto sobre a maior parte do prompt.
-- **Observação de execução: pendente.** Colar aqui a saída de `/admin/calls` (esperado na baseline:
-  `cached_tokens` igual a 0 na segunda chamada `answer`).
+- **Observação de execução (2026-12-06).**
+  - *Tag `v1-baseline`:* `inc04-prefixo-reaproveitado-no-provider` reprova com "cached_tokens 0 < 1024".
+  - *`main`:* depois de `POST /admin/reset` no provider e de duas perguntas seguidas da Daniela, a chamada `answer`
+    mais recente de `/admin/calls` tem `cached_tokens: 1408` (a primeira, 0). No trace, o span `chat gpt-fake-large`
+    traz `gen_ai.usage.input_tokens: 1639` e `gen_ai.usage.cache_read.input_tokens: 1408`. Em `development` o prompt
+    enviado ao modelo contém `Data e hora atual: 2026-12-06T16:19:49-03:00`, no fim do system prompt.
 
 ## Causa
 

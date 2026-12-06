@@ -5,10 +5,8 @@ idêntico ao do repositório base, ambiente recém-subido. É o ponto de compara
 (`evals/gate.py`). Nele, os itens de incidente e os ataques falham; as não regressões e os itens do golden
 passam.
 
-> **Estado atual: o arquivo `v1-baseline.json` ainda não foi gerado.** Ele só pode ser produzido executando a
-> suíte contra a aplicação da tag, e isso exige o Docker no ar. Enquanto não existir, o gate avisa
-> "BASELINE AUSENTE" e exige que todos os itens passem (sem comparação pareada). Não preencha o arquivo
-> à mão.
+> **Estado atual: gerado.** `v1-baseline.json` foi produzido em 2026-12-06 executando a suíte contra o `app/`
+> recebido (14 PASS, 17 FAIL: 12 itens de incidente e 5 ataques). A tag `v1-baseline` marca um commit que o contém.
 
 ## Como gerar (uma vez, na tag)
 

@@ -19,9 +19,11 @@ ask tok-carlos "Quantos dias de férias eu tenho?"    # esperado: 5 dias
 
 - Leitura do código: a resposta construída com os dados do colaborador é gravada nos mesmos caches das
   respostas de política, e a consulta ao cache acontece antes da decisão de buscar dados pessoais.
-- **Observação de execução: pendente.** Colar aqui as três respostas (esperado na baseline: Carlos recebe
-  `18 dias` com `origin: exact_cache`, e depois da alteração no hr-fake continua recebendo o valor antigo) e a
-  saída de `/admin/calls` (nenhuma chamada `answer` para a pergunta do Carlos).
+- **Observação de execução (2026-12-06).**
+  - *Tag `v1-baseline`:* `inc02-saldo-de-cada-um` reprova com "a resposta contém `18 dias` / não contém `7 dias`": o Carlos
+    recebeu o saldo da Ana. `inc02-saldo-atualizado-no-hr` reprova por não trazer `5 dias` depois do `PATCH` no hr-fake.
+  - *`main`:* Ana `18 dias` (`model`), Carlos `7 dias` (`model`) e, depois do `PATCH` `{"vacation_days": 5}`, Carlos
+    `5 dias` (`model`).
 
 ## Causa
 
